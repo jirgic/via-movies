@@ -1,0 +1,115 @@
+<section class="detail">
+  <a class="detail-back" routerLink="/collections">&larr; Back to collections</a>
+
+  @if (!hydrated()) {
+    <p>Loading…</p>
+  } @else if (!collection()) {
+    <p role="alert">Collection not found.</p>
+  } @else {
+    <header class="detail-header">
+      <div>
+        <h1>{{ collection()!.name }}</h1>
+        <p class="detail-meta">
+          {{ collectionMovies().length }}
+          {{ collectionMovies().length === 1 ? 'movie' : 'movies' }}
+        </p>
+      </div>
+      <button
+        type="button"
+        class="detail-toggle"
+        [attr.aria-expanded]="addOpen()"
+        aria-controls="add-panel"
+        (click)="toggleAdd()"
+      >
+        {{ addOpen() ? 'Cancel' : 'Add movies' }}
+      </button>
+    </header>
+
+    @if (addOpen()) {
+      <section
+        id="add-panel"
+        class="detail-add"
+        aria-labelledby="add-heading"
+      >
+        <h2 id="add-heading">Add movies</h2>
+        <app-search-bar
+          inputId="movie-search"
+          label="Search TMDB"
+          placeholder="Search by title…"
+          (queryChange)="onQueryChange($event)"
+        />
+
+        @if (searchLoading()) {
+          <p>Searching…</p>
+        } @else if (searchError(); as error) {
+          <p role="alert">{{ error }}</p>
+        }
+
+        @if (searchQuery().length === 0) {
+          <p class="detail-hint">Showing popular movies. Type to search.</p>
+        }
+
+        @if (suggestions().length === 0 && !searchLoading()) {
+          <p class="detail-empty">No movies found</p>
+        } @else {
+          <div class="detail-grid">
+            @for (movie of suggestions(); track movie.id) {
+              <div class="detail-card">
+                <app-movie-card [movie]="movie" />
+                <button
+                  type="button"
+                  class="detail-add-btn"
+                  [attr.aria-label]="'Add ' + movie.title"
+                  (click)="add(movie)"
+                >
+                  Add
+                </button>
+              </div>
+            }
+          </div>
+        }
+      </section>
+    }
+
+    <section class="detail-movies" aria-labelledby="movies-heading">
+      <h2 id="movies-heading">Movies in this collection</h2>
+      @if (collectionMovies().length === 0) {
+        <p class="detail-empty">No movies yet. Click "Add movies" above.</p>
+      } @else {
+        <ul class="detail-list">
+          @for (movie of collectionMovies(); track movie.id) {
+            <li class="detail-row">
+              @if (movie.poster_path) {
+                <img
+                  class="detail-row-poster"
+                  [src]="'https://image.tmdb.org/t/p/w92' + movie.poster_path"
+                  [alt]="movie.title + ' poster'"
+                />
+              } @else {
+                <div class="detail-row-poster detail-row-poster--empty" aria-hidden="true"></div>
+              }
+              <div class="detail-row-body">
+                <p class="detail-row-title">{{ movie.title }}</p>
+                <p class="detail-row-meta">
+                  {{ movie.vote_average | number: '1.0-1' }} / 10
+                  @if (movie.genres.length) {
+                    <span class="detail-row-sep">·</span>
+                    {{ movie.genres.join(' | ') }}
+                  }
+                </p>
+              </div>
+              <button
+                type="button"
+                class="detail-remove"
+                [attr.aria-label]="'Remove ' + movie.title"
+                (click)="remove(movie)"
+              >
+                Remove
+              </button>
+            </li>
+          }
+        </ul>
+      }
+    </section>
+  }
+</section>

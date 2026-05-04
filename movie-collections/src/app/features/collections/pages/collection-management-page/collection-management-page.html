@@ -1,0 +1,49 @@
+<section class="collections">
+  <header class="collections-header">
+    <h1>My Collections</h1>
+    <button type="button" class="collections-toggle" (click)="toggleForm()">
+      {{ formOpen() ? 'Cancel' : 'New Collection' }}
+    </button>
+  </header>
+
+  @if (formOpen()) {
+    <form class="collections-form" [formGroup]="form" (ngSubmit)="submit()">
+      <label for="collection-name">Name</label>
+      <input
+        id="collection-name"
+        type="text"
+        autocomplete="off"
+        formControlName="name"
+      />
+      <button type="submit" [disabled]="form.invalid">Add</button>
+    </form>
+  }
+
+  @if (hydrated()) {
+    @if (collections().length === 0) {
+      <p class="collections-empty">No collections yet. Add your first one above.</p>
+    } @else {
+      <ul class="collections-list">
+        @for (collection of collections(); track collection.id) {
+          <li class="collections-item">
+            <a class="collections-link" [routerLink]="['/collections', collection.id]">
+              <span class="collections-name">{{ collection.name }}</span>
+              <span class="collections-count">
+                {{ collection.movies.length }}
+                {{ collection.movies.length === 1 ? 'movie' : 'movies' }}
+              </span>
+            </a>
+            <button
+              type="button"
+              class="collections-delete"
+              [attr.aria-label]="'Delete ' + collection.name"
+              (click)="remove(collection.id, collection.name)"
+            >
+              Delete
+            </button>
+          </li>
+        }
+      </ul>
+    }
+  }
+</section>

@@ -1,0 +1,20 @@
+@let m = movie();
+<div class="card">
+    @if(m.poster_path) {
+        <img
+            [src]="'https://image.tmdb.org/t/p/w220_and_h330_face/' + m.poster_path"
+            [alt]="m.title + ' poster'"
+        />
+    } @else {
+        <div class="no-image">No poster</div>
+    }
+  <h2>{{ m.title }}</h2>
+  <p>{{ m.vote_average | number: '1.0-1' }} / 10</p>
+  @if (m.genres.length) {
+    <div class="genres">
+      @for (genre of m.genres; track genre; let i = $index) {
+        <span>{{ genre }}</span> {{ i < m.genres.length - 1 ? '|' : '' }}
+      }
+    </div>
+  }
+</div>

@@ -1,0 +1,65 @@
+<section class="discover">
+    <header class="discover-header">
+        <h1>Discover Movies</h1>
+        <app-search-bar
+            inputId="discover-search"
+            label="Search movies"
+            placeholder="Search by title…"
+            (queryChange)="onQueryChange($event)"
+        />
+    </header>
+    @if (loading$ | async) {
+        <p>Loading…</p>
+    } @else if (error$ | async; as error) {
+        <p role="alert">{{ error }}</p>
+    } @else {
+        @if (collections().length === 0) {
+            <p class="discover-hint">
+                Create a collection on the Collections page to start saving movies.
+            </p>
+        }
+        <div class="movie-container">
+            @for (movie of (movies$ | async); track movie.id) {
+                @let available = collectionsWithout(movie.id);
+                @let isOpen = openPopoverFor() === movie.id;
+                <div class="discover-card">
+                    <app-movie-card [movie]="movie" />
+                    @if (available.length > 0) {
+                        <div class="discover-add-wrap">
+                            <button
+                                type="button"
+                                class="discover-plus"
+                                [class.discover-plus--open]="isOpen"
+                                [attr.aria-label]="'Add ' + movie.title + ' to a collection'"
+                                [attr.aria-haspopup]="true"
+                                [attr.aria-expanded]="isOpen"
+                                (click)="togglePopover(movie.id)"
+                            >
+                                +
+                            </button>
+                            @if (isOpen) {
+                                <div
+                                    class="discover-popover"
+                                    role="menu"
+                                    [attr.aria-label]="'Add ' + movie.title + ' to'"
+                                >
+                                    @for (collection of available; track collection.id) {
+                                        <button
+                                            type="button"
+                                            role="menuitem"
+                                            class="discover-popover-item"
+                                            (click)="addToCollection(collection.id, movie)"
+                                        >
+                                            {{ collection.name }}
+                                        </button>
+                                    }
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    }
+
+</section>

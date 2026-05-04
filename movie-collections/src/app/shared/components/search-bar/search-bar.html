@@ -1,0 +1,11 @@
+<div class="search-bar">
+  <label [attr.for]="inputId()" class="search-bar-label">{{ label() }}</label>
+  <input
+    [id]="inputId()"
+    type="search"
+    autocomplete="off"
+    [formControl]="control"
+    [placeholder]="placeholder()"
+    class="search-bar-input"
+  />
+</div>
